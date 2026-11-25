@@ -313,6 +313,8 @@ html[data-theme="light"] .rank-b.b{background:rgba(180,120,60,.12);color:#9a5b1f
   window.addEventListener('storage', function (e) { if (e.key === 'pde-hub-theme') applyTheme(e.newValue); });
 })();
 </script>
+<script>/* Dentro il PDE Hub (iframe) il menu utente lo ha già la barra del Hub (stesso account, stesso tema) */try{if(window.self!==window.top)document.documentElement.classList.add('pde-in-hub')}catch(e){document.documentElement.classList.add('pde-in-hub')}</script>
+<style>.pde-in-hub .hdr .theme-switch,.pde-in-hub #pwdBtn,.pde-in-hub #logoutBtn{display:none!important}</style>
 </head>
 <body>
 
