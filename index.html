@@ -24,13 +24,8 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh;}
 
-.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:16px;height:54px;position:sticky;top:0;z-index:100;}
-.hdr-logo{background:#fff;border-radius:6px;padding:3px 8px;font-family:var(--mono);font-weight:600;font-size:12px;color:var(--accent2);letter-spacing:1px;}
-.hdr-title{font-size:13px;font-weight:500;color:var(--text2);}
 .logo-box{background:#fff;display:inline-flex;align-items:center;}
-.hdr-logo-box{border-radius:6px;padding:3px 10px 3px 8px;}
 .login-logo-box{border-radius:10px;padding:10px 18px 10px 14px;margin-bottom:8px;}
-.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
 .week-select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:6px;font-size:12px;font-family:var(--sans);cursor:pointer;min-width:200px;}
 .week-select:focus{outline:none;border-color:var(--accent);}
 .badge{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:4px;background:rgba(0,180,232,.1);border:1px solid rgba(0,180,232,.2);color:var(--accent);}
@@ -54,10 +49,43 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
 .status-txt{font-size:12px;color:var(--text3);}
 
-.tabs{display:flex;padding:0 24px;border-bottom:1px solid var(--border);background:var(--surface);}
-.tab{padding:13px 18px;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:.15s;}
-.tab:hover{color:var(--text);}
-.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+/* ── BARRA UNICA IN ALTO (come PDE Hub, nov 2026): schede a sinistra, menu utente a destra ── */
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:14px;height:50px;padding:0 16px 0 20px;background:rgba(10,14,26,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.tabs{display:flex;align-items:center;gap:6px;flex:1;min-width:0;height:100%;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,180,232,.35);background:rgba(0,180,232,.10);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:.15s;}
+.tab:hover{background:rgba(0,180,232,.20);border-color:rgba(0,180,232,.6);}
+.tab.active{background:linear-gradient(135deg,#1f6fe5 0%,#00b4e8 100%);border-color:transparent;color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(0,120,220,.35);}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-shrink:0;margin-left:auto;}
+.topbar-status{font-size:11px;color:var(--text3);white-space:nowrap;}
+.user-menu-wrap{position:relative;}
+.user-btn{display:flex;align-items:center;gap:7px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:var(--sans);transition:color .2s,border-color .2s;}
+.user-btn:hover{color:var(--text);border-color:var(--accent);}
+.user-btn svg{width:14px;height:14px;fill:currentColor;}
+.dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;min-width:260px;box-shadow:0 16px 40px rgba(0,0,0,.6);overflow:hidden;display:none;z-index:150;}
+.dropdown.open{display:block;animation:dropIn .2s ease;}
+@keyframes dropIn{from{transform:translateY(-6px);opacity:0}to{transform:translateY(0);opacity:1}}
+.dropdown-email{padding:12px 16px;font-size:12px;color:var(--text3);border-bottom:1px solid var(--border);word-break:break-all;}
+.dropdown-item{display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:13px;color:var(--text);cursor:pointer;transition:background .15s;border:none;background:none;width:100%;text-align:left;font-family:var(--sans);}
+.dropdown-item:hover{background:rgba(0,180,232,.1);}
+.dropdown-item.danger{color:var(--red);}
+.dropdown-item.danger:hover{background:rgba(224,108,108,.08);}
+.dropdown-item svg{width:14px;height:14px;fill:currentColor;flex-shrink:0;}
+.dd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);}
+.dd-row-col{flex-direction:column;align-items:stretch;gap:6px;}
+.dd-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;}
+.dropdown .week-select{min-width:0;width:100%;}
+/* benvenuto con il logo (in cima al Recap Mercato, che fa da home) */
+.home-welcome{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 20px 16px;margin:24px 24px 0;}
+.home-welcome .hw-txt{font-family:Montserrat,var(--sans);font-size:13px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#1f6fe5;}
+.home-welcome .badge{margin-top:6px;background:rgba(31,111,229,.07);border-color:rgba(31,111,229,.25);color:#1f6fe5;}
+@media (max-width:768px){
+  .topbar{padding:0 10px;gap:8px;}
+  .tab{padding:5px 10px;font-size:12px;}
+  #userShort{display:none;}
+  .home-welcome{margin:12px 12px 0;}
+  .home-welcome .pde-logo{font-size:17px !important;}
+}
 
 .main{padding:24px;}
 .gfk-bar{margin:16px 24px 0;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--yellow);border-radius:8px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
@@ -182,12 +210,6 @@ table th.sort-desc::after{content:' ▼';color:var(--accent);font-size:9px;}
 /* ── MOBILE (≤ 768px) ───────────────────────────────────────── */
 @media (max-width: 768px) {
 
-  /* Header: logo + titolo + solo bottone carica */
-  .hdr { padding: 6px 12px; gap: 8px; height: auto; min-height: 50px; flex-wrap: wrap; }
-  .hdr-title { display: none; }
-  .hdr-logo-box .pde-logo { font-size: 11px !important; }
-  .hdr-logo-box { padding: 3px 7px 3px 6px; }
-  .hdr-right { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
   /* Upload: nascondi pills e status, tieni solo il bottone */
   .upload-pills, .upload-progress, #statusTxt { display: none !important; }
@@ -199,10 +221,6 @@ table th.sort-desc::after{content:' ▼';color:var(--accent);font-size:9px;}
   .week-select { min-width: 120px; font-size: 11px; padding: 4px 6px; }
   .badge { font-size: 10px; padding: 2px 6px; display: none !important; }
 
-  /* Tabs: scroll orizzontale */
-  .tabs { padding: 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { padding: 11px 12px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
 
   /* Main padding ridotto */
   .main { padding: 12px; }
@@ -279,8 +297,12 @@ html[data-theme="light"]{
   --green:#1d8a4a;--red:#c43d3d;--yellow:#a8781a;
   --text:#16204a;--text2:#5a6388;--text3:#7a82a3;
 }
-html[data-theme="light"] .hdr{box-shadow:0 1px 8px rgba(26,45,107,.06);}
 html[data-theme="light"] .logo-box{border:1px solid var(--border);}
+html[data-theme="light"] .topbar{background:rgba(255,255,255,.94);box-shadow:0 1px 8px rgba(26,45,107,.06);}
+html[data-theme="light"] .tab{background:rgba(31,111,229,.07);border-color:rgba(31,111,229,.28);}
+html[data-theme="light"] .tab:hover{background:rgba(31,111,229,.14);}
+html[data-theme="light"] .tab.active{background:linear-gradient(135deg,#1f6fe5 0%,#00b4e8 100%);border-color:transparent;color:#fff;}
+html[data-theme="light"] .dropdown{background:#ffffff;box-shadow:0 16px 40px rgba(26,45,107,.18);}
 html[data-theme="light"] .mc,
 html[data-theme="light"] .blk,
 html[data-theme="light"] .login-box{box-shadow:0 2px 10px rgba(26,45,107,.06);}
@@ -316,7 +338,7 @@ html[data-theme="light"] .rank-b.b{background:rgba(180,120,60,.12);color:#9a5b1f
 })();
 </script>
 <script>/* Dentro il PDE Hub (iframe) il menu utente lo ha già la barra del Hub (stesso account, stesso tema) */try{if(window.self!==window.top)document.documentElement.classList.add('pde-in-hub')}catch(e){document.documentElement.classList.add('pde-in-hub')}</script>
-<style>.pde-in-hub .hdr .theme-switch,.pde-in-hub #pwdBtn,.pde-in-hub #logoutBtn{display:none!important}</style>
+<style>.pde-in-hub #themeRow,.pde-in-hub #pwdBtn,.pde-in-hub #logoutBtn{display:none!important}</style>
 </head>
 <body>
 
@@ -347,41 +369,63 @@ html[data-theme="light"] .rank-b.b{background:rgba(180,120,60,.12);color:#9a5b1f
   </div>
 </div>
 
-<div class="hdr">
-  <div class="logo-box hdr-logo-box"><div class="pde-logo" role="img" aria-label="PDE QDM" style="font-size:13px"><div class="pl-text"><div class="pl-name"><b>PDE</b><span>QDM</span></div><div class="pl-tag"><i class="c0">QUOTE DI</i> <i class="c1">MERCATO</i> <i class="c2">GFK</i></div></div><div class="pl-wing"></div></div></div>
-  <div class="hdr-right">
-    <!-- dati GfK: arrivano da soli il giovedì; il pulsante li fa riscaricare subito -->
-    <div class="upload-inline" id="uploadInline">
-      <button class="btn btn-primary" id="gfkBtn" style="display:none;padding:5px 12px;font-size:12px" onclick="openGfkModal()" title="Riscarica i dati dal portale GfK (es. se GfK li ha corretti)">⟳ Aggiorna da GfK</button>
-      <div class="upload-progress" id="progressWrap"><div class="upload-progress-fill" id="progressFill"></div></div>
-      <span id="statusTxt" style="font-size:11px;color:var(--text3);white-space:nowrap"></span>
-    </div>
-    <select class="week-select" id="weekSelect" onchange="loadWeek(this.value)" style="display:none">
-      <option value="">— Seleziona settimana —</option>
-    </select>
-    <span class="badge" id="weekBadge" style="display:none"></span>
-    <div class="theme-switch" role="group" aria-label="Tema">
-      <button class="theme-opt" data-set="light" onclick="setTheme('light')" title="Versione chiara">
-        <svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02l1.42-1.42 2.12 2.12-1.42 1.42zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12zM16.24 6.34l2.12-2.12 1.42 1.42-2.12 2.12z"/></svg>
-        <span>Chiaro</span>
+<div class="topbar" id="topbar">
+  <div class="tabs" id="tabsBar" style="display:none">
+    <div class="tab active" onclick="showTab('recap')">Recap Mercato</div>
+    <div class="tab" onclick="showTab('pari')">Pari Perimetro</div>
+    <div class="tab" onclick="showTab('quad')">Quadratura</div>
+    <div class="tab" onclick="showTab('generi')">Generi</div>
+    <div class="tab" onclick="showTab('top20')">Top 20</div>
+    <div class="tab" onclick="showTab('mappa')">⚙ Mappatura</div>
+  </div>
+  <div class="topbar-right">
+    <div class="upload-progress" id="progressWrap"><div class="upload-progress-fill" id="progressFill"></div></div>
+    <span id="statusTxt" class="topbar-status"></span>
+    <div class="user-menu-wrap">
+      <button class="user-btn" id="userBtn" style="display:none" onclick="toggleDropdown(event)">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <span id="userShort">Account</span>
+        <svg viewBox="0 0 24 24" style="width:10px;height:10px"><path d="M7 10l5 5 5-5z"/></svg>
       </button>
-      <button class="theme-opt" data-set="dark" onclick="setTheme('dark')" title="Versione scura">
-        <svg viewBox="0 0 24 24"><path d="M12.3 22A10 10 0 019.6 2.4a8 8 0 0010 10A10 10 0 0112.3 22z"/></svg>
-        <span>Scuro</span>
-      </button>
+      <div class="dropdown" id="dropdown">
+        <div class="dropdown-email" id="dropdownEmail"></div>
+        <div class="dd-row dd-row-col" id="weekRow" style="display:none"><span class="dd-label">Settimana</span>
+          <select class="week-select" id="weekSelect" onchange="loadWeek(this.value); closeDropdown()">
+            <option value="">— Seleziona settimana —</option>
+          </select>
+        </div>
+        <div class="dd-row" id="themeRow"><span class="dd-label">Tema</span><div class="theme-switch" role="group" aria-label="Tema">
+          <button class="theme-opt" data-set="light" onclick="setTheme('light')" title="Versione chiara">
+            <svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02l1.42-1.42 2.12 2.12-1.42 1.42zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12zM16.24 6.34l2.12-2.12 1.42 1.42-2.12 2.12z"/></svg>
+            <span>Chiaro</span>
+          </button>
+          <button class="theme-opt" data-set="dark" onclick="setTheme('dark')" title="Versione scura">
+            <svg viewBox="0 0 24 24"><path d="M12.3 22A10 10 0 019.6 2.4a8 8 0 0010 10A10 10 0 0112.3 22z"/></svg>
+            <span>Scuro</span>
+          </button>
+        </div></div>
+        <!-- dati GfK: arrivano da soli il giovedì; questa voce li fa riscaricare subito -->
+        <button class="dropdown-item" id="gfkBtn" style="display:none" onclick="closeDropdown(); openGfkModal()" title="Riscarica i dati dal portale GfK (es. se GfK li ha corretti)">
+          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z"/></svg>
+          Aggiorna da GfK
+        </button>
+        <button class="dropdown-item" id="pwdBtn" style="display:none" onclick="closeDropdown(); openPwd()">
+          <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM12 17c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          Cambia password
+        </button>
+        <button class="dropdown-item danger" id="logoutBtn" style="display:none" onclick="closeDropdown(); doLogout()">
+          <svg viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 00-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 002 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+          Esci
+        </button>
+      </div>
     </div>
-    <button class="pwd-btn" id="pwdBtn" style="display:none" onclick="openPwd()" title="Cambia password">🔑<span class="pwd-lbl"> Cambia password</span></button>
-    <button class="logout-btn" id="logoutBtn" style="display:none" onclick="doLogout()">Esci</button>
   </div>
 </div>
 
-<div class="tabs" id="tabsBar" style="display:none">
-  <div class="tab active" onclick="showTab('recap')">Recap Mercato</div>
-  <div class="tab" onclick="showTab('pari')">Pari Perimetro</div>
-  <div class="tab" onclick="showTab('quad')">Quadratura</div>
-  <div class="tab" onclick="showTab('generi')">Generi</div>
-  <div class="tab" onclick="showTab('top20')">Top 20</div>
-  <div class="tab" onclick="showTab('mappa')">⚙ Mappatura</div>
+<div class="home-welcome" id="homeWelcome" style="display:none">
+  <span class="hw-txt">Benvenuto in</span>
+  <div class="pde-logo" role="img" aria-label="PDE QDM" style="font-size:22px"><div class="pl-text"><div class="pl-name"><b>PDE</b><span>QDM</span></div><div class="pl-tag"><i class="c0">QUOTE DI</i> <i class="c1">MERCATO</i> <i class="c2">GFK</i></div></div><div class="pl-wing"></div></div>
+  <span class="badge" id="weekBadge" style="display:none"></span>
 </div>
 
 <div class="gfk-bar" id="gfkBar" style="display:none"></div>
@@ -390,7 +434,7 @@ html[data-theme="light"] .rank-b.b{background:rgba(180,120,60,.12);color:#9a5b1f
   <div class="empty-state">
     <div style="font-size:48px;margin-bottom:16px">📈</div>
     <h2>Nessun dato caricato</h2>
-    <p>I dati GfK arrivano da soli ogni giovedì mattina. Puoi anche premere ⟳ Aggiorna da GfK oppure scegliere una settimana dallo storico</p>
+    <p>I dati GfK arrivano da soli ogni giovedì mattina. Puoi anche usare «Aggiorna da GfK» o scegliere una settimana dal menu in alto a destra</p>
   </div>
 </div>
 
@@ -682,7 +726,7 @@ async function loadGfkStatus() {
       <button class="btn btn-primary" onclick="rielaboraDaGfk()">Assegna promozioni e ricalcola</button>`;
   } else if (l.stato === 'errore') {
     cls = 'err';
-    html = `✕ <span>Import automatico GfK non riuscito (${quando}): ${esc(l.messaggio||'errore sconosciuto')}. Riprova con ⟳ Aggiorna da GfK.</span>`;
+    html = `✕ <span>Import automatico GfK non riuscito (${quando}): ${esc(l.messaggio||'errore sconosciuto')}. Riprova con «Aggiorna da GfK» nel menu in alto a destra.</span>`;
   } else if (l.stato === 'avviato') {
     cls = 'info';
     html = `⟳ <span>${esc(l.messaggio||'Aggiornamento da GfK avviato')} (${quando}): i dati si aggiornano in qualche minuto.</span>
@@ -1036,8 +1080,9 @@ async function loadWeekList() {
   const keep = new Set((withRecap||[]).map(r=>r.week_key));
   const data = (all||[]).filter(w=>keep.has(w.week_key));
   const sel = document.getElementById('weekSelect');
-  if (!data?.length) {sel.style.display='none';return;}
-  sel.style.display = 'block';
+  const row = document.getElementById('weekRow');
+  if (!data?.length) {row.style.display='none';return;}
+  row.style.display = 'flex';
   sel.innerHTML = '<option value="">— Seleziona settimana —</option>' +
     data.map(w=>`<option value="${w.week_key}" ${w.week_key===currentWeekKey?'selected':''}>${w.week_key.replace('_',' ')}</option>`).join('');
 }
@@ -1046,7 +1091,7 @@ async function loadWeek(weekKey) {
   if (!weekKey) return;
   currentWeekKey = weekKey;
   document.getElementById('weekBadge').textContent = weekKey.replace('_',' ');
-  document.getElementById('weekBadge').style.display = 'block';
+  document.getElementById('weekBadge').style.display = 'inline-block';
   document.getElementById('tabsBar').style.display = 'flex';
 
   const [r1,r2,r3] = await Promise.all([
@@ -1061,6 +1106,7 @@ async function loadWeek(weekKey) {
 // ── TABS ─────────────────────────────────────────────────────
 function showTab(tab) {
   activeTab = tab;
+  mostraBenvenuto();
   document.querySelectorAll('.tab').forEach((t,i)=>
     t.classList.toggle('active',['recap','pari','quad','generi','top20','mappa'][i]===tab));
   const mc = document.getElementById('mainContent');
@@ -1897,10 +1943,13 @@ async function doLogout() {
   document.getElementById('loginEmail').value = '';
   document.getElementById('loginPassword').value = '';
   document.getElementById('logoutBtn').style.display = 'none';
-  document.getElementById('weekSelect').style.display = 'none';
+  document.getElementById('userBtn').style.display = 'none';
+  document.getElementById('homeWelcome').style.display = 'none';
+  closeDropdown();
+  document.getElementById('weekRow').style.display = 'none';
   document.getElementById('weekBadge').style.display = 'none';
   document.getElementById('tabsBar').style.display = 'none';
-  document.getElementById('mainContent').innerHTML = '<div class="empty-state"><div style="font-size:48px;margin-bottom:16px">📈</div><h2>Nessun dato caricato</h2><p>I dati GfK arrivano da soli ogni giovedì mattina. Puoi anche premere ⟳ Aggiorna da GfK oppure scegliere una settimana dallo storico</p></div>';
+  document.getElementById('mainContent').innerHTML = '<div class="empty-state"><div style="font-size:48px;margin-bottom:16px">📈</div><h2>Nessun dato caricato</h2><p>I dati GfK arrivano da soli ogni giovedì mattina. Puoi anche usare «Aggiorna da GfK» o scegliere una settimana dal menu in alto a destra</p></div>';
   currentData = {}; currentWeekKey = null;
   document.getElementById('gfkBar').style.display = 'none';
   document.getElementById('gfkBtn').style.display = 'none';
@@ -1910,10 +1959,26 @@ async function doLogout() {
 
 function showApp() {
   document.getElementById('loginWrap').style.display = 'none';
-  document.getElementById('logoutBtn').style.display = 'block';
-  document.getElementById('pwdBtn').style.display = 'block';
-  document.getElementById('gfkBtn').style.display = 'inline-flex';
+  ['logoutBtn','pwdBtn','gfkBtn','userBtn'].forEach(id => document.getElementById(id).style.display = 'flex');
+  document.getElementById('dropdownEmail').textContent = authEmail || '';
+  document.getElementById('userShort').textContent = authEmail ? authEmail.split('@')[0] : 'Account';
+  mostraBenvenuto();
 }
+
+// Benvenuto con il logo: in cima al Recap Mercato (la "home" di QDM) e quando non c'è ancora una settimana
+function mostraBenvenuto() {
+  const home = activeTab === 'recap' || !currentData.recap?.length;
+  document.getElementById('homeWelcome').style.display = (home && activeTab !== 'mappa') ? 'flex' : 'none';
+}
+
+// ── MENU UTENTE ──────────────────────────────────────────────
+function toggleDropdown(ev) {
+  if (ev) ev.stopPropagation();
+  document.getElementById('dropdown').classList.toggle('open');
+}
+function closeDropdown() { document.getElementById('dropdown').classList.remove('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('.user-menu-wrap')) closeDropdown(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDropdown(); });
 
 // ── CAMBIA PASSWORD ──────────────────────────────────────────
 const PWD_FIELDS = ['pwdOld','pwdNew','pwdRep'];
