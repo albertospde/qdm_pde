@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QDM PDE — Quote di Mercato</title>
+<!-- accesso condiviso col PDE Hub: niente login se si è già entrati nel Hub, popup se il gruppo non è abilitato -->
+<script src="https://albertospde.github.io/pde-hub/assets/pde-accesso.js" data-login="#loginWrap"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://albertospde.github.io/pde-hub/assets/pde-app-logo.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1992,6 +1994,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
     const sel=document.getElementById('weekSelect');
     if(sel.options.length>1){sel.selectedIndex=1;await loadWeek(sel.value);}
     loadGfkStatus();
+  } else {
+    // sessione del Hub scaduta e non rinnovabile: il kit aveva nascosto il login, va rimostrato
+    document.documentElement.classList.remove('pde-sessione');
   }
   // Ascolta cambi di stato auth
   sb.auth.onAuthStateChange((event, session) => {
@@ -2000,30 +2005,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
 })();
 </script>
 
-<script>
-// ── Controllo accesso: blocca agenti ──
-(async function() {
-  await new Promise(r => setTimeout(r, 600));
-  try {
-    const { data } = await sb.auth.getUser();
-    const role = data?.user?.user_metadata?.role || '';
-    if (role === 'agente') {
-      document.body.innerHTML = `
-        <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;
-          background:var(--bg);font-family:Arial,sans-serif;text-align:center;padding:20px;">
-          <div>
-            <div style="font-size:48px;margin-bottom:16px;">🔒</div>
-            <h2 style="color:var(--text);margin-bottom:8px;">Accesso non autorizzato</h2>
-            <p style="color:var(--text2);margin-bottom:24px;">Non hai i permessi per accedere a questa applicazione.</p>
-            <a href="https://albertospde.github.io/pde-hub/"
-               style="background:var(--accent);color:#fff;padding:10px 24px;border-radius:8px;
-               text-decoration:none;font-weight:600;">← Torna a PDE Hub</a>
-          </div>
-        </div>`;
-    }
-  } catch(e) { console.warn('Access check:', e); }
-})();
-</script>
 <script>
 // Adatta altezze canvas su mobile
 (function() {
