@@ -103,7 +103,9 @@ function reportDaScaricare({ anno, cw }) {
 // ── portale GfK ───────────────────────────────────────────────
 const RANKING = /biapi\.gfk-e\.com\/v\d\/bookint\.it\/(publisher|genre|product)\/ranking/;
 let FASE = "avvio";      // passo in corso, finisce nel log se qualcosa va storto
-let DIAGNOSI = null;     // indirizzo e testo della pagina al momento dell'errore (solo nel log privato)
+let DIAGNOSI = null;
+const TENTATIVI = 3;     // tentativi di scaricamento nello stesso avvio se il portale risponde male
+const PAUSA_MIN = 3;     // minuti di attesa tra un tentativo e l'altro     // indirizzo e testo della pagina al momento dell'errore (solo nel log privato)
 
 async function diagnosi(page) {
   try {
@@ -338,7 +340,19 @@ async function main() {
   console.log(`Ultima in QDM: ${stato.ultima?.week_key ?? "nessuna"} · editori mappati: ${Object.keys(stato.promo).length}`);
 
   const t0 = Date.now();
-  const scarico = await scaricaTutto(target);
+  // Il portale GfK a volte non risponde (502, pagine vuote, sessione chiusa): si riprova qualche volta
+  // dentro lo stesso avvio invece di aspettare il passaggio dell'ora dopo. Le credenziali sbagliate no.
+  let scarico;
+  for (let tentativo = 1; ; tentativo++) {
+    try { scarico = await scaricaTutto(target); break; }
+    catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (tentativo >= TENTATIVI || /GFK_USER|GFK_PASSWORD/.test(msg)) throw e;
+      console.log(`Tentativo ${tentativo} non riuscito (${FASE}: ${msg.split(String.fromCharCode(10))[0]}). Riprovo tra ${PAUSA_MIN} minuti.`);
+      await new Promise(r => setTimeout(r, PAUSA_MIN * 60000));
+      FASE = "avvio"; DIAGNOSI = null;
+    }
+  }
   if (!scarico.disponibili) {
     console.log("GfK non ha ancora pubblicato i dati della settimana.");
     if (ora >= ORA_ULTIMO || FORZA || PROVA) await fn("log", { stato: "nessun_dato", week_key: weekKey, messaggio: `GfK non ha ancora pubblicato la CW${due(target.cw)} ${target.anno} (esce il giovedì mattina)` });
