@@ -589,7 +589,46 @@ async function elabora() {
   }
 }
 
+// ── SALVATAGGIO SICURO ───────────────────────────────────────
+// Le righe si aggiornano sul posto (upsert sulla chiave unica), a blocchi e con nuovi tentativi; quelle vecchie che
+// non servono più si tolgono solo alla fine. Prima si cancellava tutto e si reinseriva in una sola richiesta: se
+// quella non partiva la tabella restava vuota, anche per Publisher e PDE Analisi (successo il 17/12/2026).
+const BLOCCO_SALVA = 2000;
+let salvataggio = false;
+window.addEventListener('beforeunload', e => { if (salvataggio) { e.preventDefault(); e.returnValue = ''; } });
+async function riprova(nome, fn) {
+  for (let t = 1; ; t++) {
+    let error;
+    try { ({error} = await fn()); } catch (e) { error = e; }
+    if (!error) return;
+    if (t === 3) throw new Error(`${nome}: ${error.message}`);
+    await new Promise(r => setTimeout(r, t * 1500));
+  }
+}
+async function aggiornaRighe(tabella, righe, chiave, avanza) {
+  for (let i = 0; i < righe.length; i += BLOCCO_SALVA) {
+    await riprova(tabella, () => sb.from(tabella).upsert(righe.slice(i, i + BLOCCO_SALVA), {onConflict: chiave}));
+    if (avanza) avanza(Math.min(i + BLOCCO_SALVA, righe.length));
+  }
+}
+// Toglie le righe della settimana il cui valore di `campo` non c'è più (tipo: solo per generi)
+async function togliVecchie(tabella, weekKey, campo, validi, tipo) {
+  const filtra = q => tipo ? q.eq('week_key', weekKey).eq('tipo', tipo) : q.eq('week_key', weekKey);
+  const {data, error} = await filtra(sb.from(tabella).select(campo));
+  if (error) throw new Error(`${tabella}: ${error.message}`);
+  const ok = new Set(validi), vecchie = [...new Set(data.map(r => r[campo]))].filter(v => !ok.has(v));
+  if (vecchie.length) await riprova(tabella, () => filtra(sb.from(tabella).delete()).in(campo, vecchie));
+}
+
 async function doElabora() {
+  if (salvataggio) return;
+  salvataggio = true;
+  try { await salvaSettimana(); }
+  catch (e) { throw new Error(`Salvataggio interrotto, i dati possono essere aggiornati solo in parte: rifai il ricalcolo. (${e.message})`); }
+  finally { salvataggio = false; }
+}
+
+async function salvaSettimana() {
   setProgress(25, 'Calcolo aggregazioni...');
 
   const calc = QDMCore.calcolaSettimana(recognized, dbPromo);
@@ -600,31 +639,29 @@ async function doElabora() {
   const {error:e1} = await sb.from('qdm_settimane').upsert(calc.settimana, {onConflict:'week_key'});
   if (e1) throw new Error('qdm_settimane: ' + e1.message);
 
-  setProgress(55, 'Salvo recap...');
-  const recapRows = calc.recap;
-  await sb.from('qdm_recap').delete().eq('week_key',weekKey);
-  const {error:e2} = await sb.from('qdm_recap').insert(recapRows);
-  if (e2) throw new Error('qdm_recap: ' + e2.message);
+  // prima la classifica, che è la parte pesante: se si ferma qui il resto è ancora quello di prima
+  if (!calc.top20.length || !calc.recap.length) throw new Error('il calcolo non ha prodotto righe, non salvo nulla');
+  const n = calc.top20.length;
+  await aggiornaRighe('qdm_top20', calc.top20, 'week_key,tipo,rank_pos',
+    fatte => setProgress(40 + Math.round(35 * fatte / n), `Salvo Top 20... ${fatte.toLocaleString('it-IT')} di ${n.toLocaleString('it-IT')}`));
+  for (const tipo of [...new Set(calc.top20.map(r => r.tipo))]) {
+    const ultima = calc.top20.reduce((m, r) => r.tipo === tipo ? Math.max(m, r.rank_pos) : m, 0);
+    await riprova('qdm_top20', () => sb.from('qdm_top20').delete().eq('week_key', weekKey).eq('tipo', tipo).gt('rank_pos', ultima));
+  }
+
+  setProgress(78, 'Salvo generi...');
+  await aggiornaRighe('qdm_generi', calc.generi, 'week_key,tipo,genre');
+  for (const tipo of [...new Set(calc.generi.map(r => r.tipo))])
+    await togliVecchie('qdm_generi', weekKey, 'genre', calc.generi.filter(r => r.tipo === tipo).map(r => r.genre), tipo);
 
   // Storico compatto: sopravvive alla pulizia delle settimane vecchie
-  const trendRows = calc.trend;
-  await sb.from('qdm_trend').delete().eq('week_key',weekKey);
-  const {error:eT} = await sb.from('qdm_trend').insert(trendRows);
-  if (eT) throw new Error('qdm_trend: ' + eT.message);
+  setProgress(82, 'Salvo trend...');
+  await aggiornaRighe('qdm_trend', calc.trend, 'week_key,promozione');
+  await togliVecchie('qdm_trend', weekKey, 'promozione', calc.trend.map(r => r.promozione));
 
-  setProgress(70, 'Salvo generi...');
-  await sb.from('qdm_generi').delete().eq('week_key',weekKey);
-  if (calc.generi.length) {
-    const {error:e3} = await sb.from('qdm_generi').insert(calc.generi);
-    if (e3) throw new Error('qdm_generi: ' + e3.message);
-  }
-
-  setProgress(82, 'Salvo Top 20...');
-  await sb.from('qdm_top20').delete().eq('week_key',weekKey);
-  if (calc.top20.length) {
-    const {error:e4} = await sb.from('qdm_top20').insert(calc.top20);
-    if (e4) throw new Error('qdm_top20: ' + e4.message);
-  }
+  setProgress(86, 'Salvo recap...');
+  await aggiornaRighe('qdm_recap', calc.recap, 'week_key,promozione');
+  await togliVecchie('qdm_recap', weekKey, 'promozione', calc.recap.map(r => r.promozione));
 
   setProgress(90, 'Pulizia settimane vecchie...');
   const latestKey = await cleanupOldWeeks();
@@ -683,10 +720,11 @@ function showMapModal() {
     </div>`).join('');
   document.getElementById('mapModal').style.display = 'flex';
 }
-function skipMap() {
+async function skipMap() {
   unmapped.forEach(e=>{dbPromo[e]='ALTRO';});
   document.getElementById('mapModal').style.display = 'none';
-  doElabora();
+  try { await doElabora(); }
+  catch (e) { console.error(e); hideProgress(); toast('Errore: ' + e.message, 'err'); }
 }
 async function saveMap() {
   document.getElementById('mapSpin').style.display = 'inline-block';
@@ -699,7 +737,8 @@ async function saveMap() {
   else toast(`✓ ${upserts.length} mappature salvate`,'ok');
   document.getElementById('mapSpin').style.display = 'none';
   document.getElementById('mapModal').style.display = 'none';
-  doElabora();
+  try { await doElabora(); }
+  catch (e) { console.error(e); hideProgress(); toast('Errore: ' + e.message, 'err'); }
 }
 
 // ── IMPORT AUTOMATICO GFK ────────────────────────────────────
@@ -1884,7 +1923,7 @@ function hideProgress(){
   document.getElementById('progressWrap').style.display='none';
   document.getElementById('statusTxt').textContent='';
 }
-function toast(msg,type='ok'){const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),3500);}
+function toast(msg,type='ok'){const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),type==='err'?12000:3500);}
 
 
 // ── AUTH ─────────────────────────────────────────────────────
